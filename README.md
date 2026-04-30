@@ -1,174 +1,279 @@
-# Spring PetClinic Sample Application [![Build Status](https://github.com/spring-projects/spring-petclinic/actions/workflows/maven-build.yml/badge.svg)](https://github.com/spring-projects/spring-petclinic/actions/workflows/maven-build.yml)[![Build Status](https://github.com/spring-projects/spring-petclinic/actions/workflows/gradle-build.yml/badge.svg)](https://github.com/spring-projects/spring-petclinic/actions/workflows/gradle-build.yml)
+﻿# Formation Lab IA Agentique # TP L1
 
-[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/#https://github.com/spring-projects/spring-petclinic) [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://github.com/codespaces/new?hide_repo_select=true&ref=main&repo=7517918)
+Ce TP est une initiation aux différents modes et fonctionnalités de GitHub Copilot dans le cadre du développement de **[Spring PetClinic](pet-clinic.md)**, une application de référence du projet [Spring](https://spring.io/) basée sur Spring Boot MVC.
 
-## Understanding the Spring Petclinic application with a few diagrams
+L'objectif n'est pas de livrer une implémentation complète, mais de **pratiquer chaque mode de Copilot** sur des exercices concrets, de comparer les résultats et de développer un sens critique sur les propositions générées.
 
-See the presentation here:  
-[Spring Petclinic Sample Application (legacy slides)](https://speakerdeck.com/michaelisvy/spring-petclinic-sample-application?slide=20)
+## Présentation du TP
 
-> **Note:** These slides refer to a legacy, pre–Spring Boot version of Petclinic and may not reflect the current Spring Boot–based implementation.  
-> For up-to-date information, please refer to this repository and its documentation.
+Le backlog du projet est disponible dans le dossier [backlog/](backlog/). Chaque fichier `.user-story.md` décrit une feature avec ses règles métier et sert de support aux exercices.
 
+Points clés à garder en tête tout au long du TP :
 
-## Run Petclinic locally
+- L'objectif est de **pratiquer Copilot**, pas de finir l'implémentation.
+- Prendre le temps de **lire et critiquer** ce que Copilot propose avant de l'accepter.
+- **Committer régulièrement** ses expérimentations à l'aide de la fonctionnalité Copilot Commit.
 
-Spring Petclinic is a [Spring Boot](https://spring.io/guides/gs/spring-boot) application built using [Maven](https://spring.io/guides/gs/maven/) or [Gradle](https://spring.io/guides/gs/gradle/).
-Java 17 or later is required for the build, and the application can run with Java 17 or newer.
+### Prérequis
 
-You first need to clone the project locally:
+1. Dézipper le projet et l'ouvrir dans VSCode.
+2. Faire un `git init` pour pouvoir créer des branches et commiter.
+3. Démarrer le projet : `.\mvnw.cmd spring-boot:run` (PowerShell) ou `.\mvnw spring-boot:run` (bash).
 
-```bash
-git clone https://github.com/spring-projects/spring-petclinic.git
-cd spring-petclinic
+## Déroulement Pratique
+
+### 1. Explorer le Projet
+
+![Mode Ask](https://img.shields.io/badge/Mode-Ask-orange)
+
+Commencer par demander à Copilot d'expliquer l'architecture générale de l'application, sans cibler une feature particulière.
+
 ```
-If you are using Maven, you can start the application on the command-line as follows:
-
-```bash
-./mvnw spring-boot:run
-```
-With Gradle, the command is as follows:
-
-```bash
-./gradlew bootRun
-```
-
-You can then access the Petclinic at <http://localhost:8080/>.
-
-<img width="1042" alt="petclinic-screenshot" src="https://cloud.githubusercontent.com/assets/838318/19727082/2aee6d6c-9b8e-11e6-81fe-e889a5ddfded.png">
-
-You can, of course, run Petclinic in your favorite IDE.
-See below for more details.
-
-## Building a Container
-
-There is no `Dockerfile` in this project. You can build a container image (if you have a docker daemon) using the Spring Boot build plugin:
-
-```bash
-./mvnw spring-boot:build-image
+Explique l'architecture générale de ce projet Spring Boot MVC.
+Quelles sont les différentes couches architecturales et leurs interconnexions. Évalue les bonnes pratiques déjà mises en place dans le projet et à respecter.
 ```
 
-## In case you find a bug/suggested improvement for Spring Petclinic
+### 2. Découvrir les Instructions Copilot
 
-Our issue tracker is available [here](https://github.com/spring-projects/spring-petclinic/issues).
+![Mode Ask](https://img.shields.io/badge/Mode-Ask-orange)
 
-## Database configuration
+Ce projet embarque deux niveaux d'instructions Copilot :
 
-In its default configuration, Petclinic uses an in-memory database (H2) which
-gets populated at startup with data. The h2 console is exposed at `http://localhost:8080/h2-console`,
-and it is possible to inspect the content of the database using the `jdbc:h2:mem:<uuid>` URL. The UUID is printed at startup to the console.
+- Les **Instructions Globales** : contexte projet, règles générales et conventions appliquées à toutes les conversations Copilot.
+  - [.github/copilot-instructions.md](.github/copilot-instructions.md)
+- Les **Instructions Contextuelles**  : règles spécialisées par couche, injectées automatiquement selon le contexte grâce au champ `applyTo` dans leur en-tête YAML.
+  - [.github/instructions/back.instructions.md](.github/instructions/back.instructions.md)
+  - [.github/instructions/front.instructions.md](.github/instructions/front.instructions.md)
+  - [.github/instructions/database.instructions.md](.github/instructions/database.instructions.md)
 
-A similar setup is provided for MySQL and PostgreSQL if a persistent database configuration is needed. Note that whenever the database type changes, the app needs to run with a different profile: `spring.profiles.active=mysql` for MySQL or `spring.profiles.active=postgres` for PostgreSQL. See the [Spring Boot documentation](https://docs.spring.io/spring-boot/how-to/properties-and-configuration.html#howto.properties-and-configuration.set-active-spring-profiles) for more detail on how to set the active profile.
+L'objectif est de prendre connaissance de ces fichiers : comprendre ce qu'ils contiennent, comment leur en-tête YAML est défini, et comment vérifier qu'ils sont injectés automatiquement dans une conversation Copilot.
 
-You can start MySQL or PostgreSQL locally with whatever installer works for your OS or use docker:
-
-```bash
-docker run -e MYSQL_USER=petclinic -e MYSQL_PASSWORD=petclinic -e MYSQL_ROOT_PASSWORD=root -e MYSQL_DATABASE=petclinic -p 3306:3306 mysql:9.6
+```
+Quelles sont les règles de codage à respecter pour la couche back-end de ce projet ?
+Liste les conventions d'injection de dépendances, de validation et de mapping JPA appliquées ici.
 ```
 
-or
+L'attendu est que Copilot liste des règles issues de [back.instructions.md](.github/instructions/back.instructions.md) sans que le fichier ait été cité dans le prompt, preuve que l'injection contextuelle fonctionne.
 
-```bash
-docker run -e POSTGRES_USER=petclinic -e POSTGRES_PASSWORD=petclinic -e POSTGRES_DB=petclinic -p 5432:5432 postgres:18.3
+> ![Résultat attendu : Copilot liste les règles du back sans que le fichier ait été cité](docs/read-instructions-expectation.png)
+
+### 3. Conception d'une Méthode de Contact Préféré
+
+![Mode Ask](https://img.shields.io/badge/Mode-Ask-orange)
+![Prompt Engineering : Avantages-Inconvénients](https://img.shields.io/badge/Prompt%20Engineering-Strat%C3%A9gie%20Avantages--Inconv%C3%A9nients-informational)
+![Prompt Engineering : Rôle](https://img.shields.io/badge/Prompt%20Engineering-Strat%C3%A9gie%20Rôle-informational)
+
+**Feature :** [backlog/preferred-contact-method.user-story.md](backlog/preferred-contact-method.user-story.md)
+
+Demander à Copilot d'incarner un rôle, de proposer plusieurs approches et de comparer leurs avantages et inconvénients. Utile pour prendre une décision architecturale éclairée.
+
+```
+Tu es architecte Java/Spring sur ce projet.
+Pour la feature #file:preferred-contact-method.user-story.md , compare 2 approches :
+A) Validation via annotations Bean Validation sur le modèle Owner
+B) Validation via un validator Spring dédié branché au controller
+Pour chaque approche, donne : avantages, inconvénients, lisibilité, maintenabilité, risques de régression et impact sur les tests
+Termine par une recommandation argumentée pour ce projet, avec un plan minimal en 5 étapes.
 ```
 
-Further documentation is provided for [MySQL](https://github.com/spring-projects/spring-petclinic/blob/main/src/main/resources/db/mysql/petclinic_db_setup_mysql.txt)
-and [PostgreSQL](https://github.com/spring-projects/spring-petclinic/blob/main/src/main/resources/db/postgres/petclinic_db_setup_postgres.txt).
+Nul besoin de procéder à l'implémentation de cette User Story.
 
-Instead of vanilla `docker` you can also use the provided `docker-compose.yml` file to start the database containers. Each one has a service named after the Spring profile:
+### 4. Implémentation de la Welcome Page 
 
-```bash
-docker compose up mysql
+![Mode Agent](https://img.shields.io/badge/Mode-Agent-blueviolet)
+![Prompt Engineering : Questions-Réponses](https://img.shields.io/badge/Prompt%20Engineering-Strat%C3%A9gie%20Questions--R%C3%A9ponses-informational)
+
+**Feature :** [backlog/welcome-page.user-story.md](backlog/welcome-page.user-story.md)
+
+Avant de proposer une implémentation, demander à Copilot de poser des questions pour clarifier les besoins. Utile quand les spécifications sont floues.
+
+```
+Avant de proposer une implémentation de la Welcome Page décrite dans le backlog ( #file:welcome-page.user-story.md  ), pose-moi les questions nécessaires pour clarifier les éléments qui la composeront. Mets à jour l'US en suivant.
 ```
 
-or
+Faire l'implémentation toujours en Mode Agent, et vérifier dans l'application la page Welcome.
 
-```bash
-docker compose up postgres
+### 5. Implémentation de la Page des Animaux
+
+![Mode Plan](https://img.shields.io/badge/Mode-Plan-yellow)
+![Mode Agent](https://img.shields.io/badge/Mode-Agent-blueviolet)
+![Prompt Engineering : Raisonnement par Étape](https://img.shields.io/badge/Prompt%20Engineering-Strat%C3%A9gie%20Raisonnement%20par%20Etape-informational)
+
+**Feature :** [backlog/page-animaux.user-story.md](backlog/page-animaux.user-story.md)
+
+Demander à Copilot en Mode Plan de planifier l'implémentation de l'US sur la Page des Animaux.
+
+```
+Décompose l'implémentation de la page de l'US #file:page-animaux.user-story.md en étapes atomiques.
 ```
 
-## Test Applications
+Utiliser le Handoff **Start Implémentation** pour automatiquement basculer vers le Mode Agent et commencer la tâche.
 
-At development time we recommend you use the test applications set up as `main()` methods in `PetClinicIntegrationTests` (using the default H2 database and also adding Spring Boot Devtools), `MySqlTestApplication` and `PostgresIntegrationTests`. These are set up so that you can run the apps in your IDE to get fast feedback and also run the same classes as integration tests against the respective database. The MySql integration tests use Testcontainers to start the database in a Docker container, and the Postgres tests use Docker Compose to do the same thing.
+### 6. Implémentation du Calendrier des RDV des Vétérinaires
 
-## Compiling the CSS
+![Mode Agent](https://img.shields.io/badge/Mode-Agent-blueviolet)
+![Agent : architect](https://img.shields.io/badge/Agent-architect-brown)
+![Agent : software-engineer](https://img.shields.io/badge/Agent-software--engineer-brown)
+![Agent : code-reviewer](https://img.shields.io/badge/Agent-code--reviewer-brown)
+![Prompt Engineering : Stratégie Rôle](https://img.shields.io/badge/Prompt%20Engineering-Stratégie%20Rôle-informational)
 
-There is a `petclinic.css` in `src/main/resources/static/resources/css`. It was generated from the `petclinic.scss` source, combined with the [Bootstrap](https://getbootstrap.com/) library. If you make changes to the `scss`, or upgrade Bootstrap, you will need to re-compile the CSS resources using the Maven profile "css", i.e. `./mvnw package -P css`. There is no build profile for Gradle to compile the CSS.
+**Feature :** [backlog/calendrier-rdv.user-story.md](backlog/calendrier-rdv.user-story.md)
 
-## Working with Petclinic in your IDE
+Ce projet embarque trois **Custom Agents** accessibles via le sélecteur de mode en haut du chat :
 
-### Prerequisites
+- **Architect** ([.github/agents/architect.agent.md](.github/agents/architect.agent.md)) : décisions architecturales, découpage de tâches. Ne produit pas de code.
+- **Software Engineer** ([.github/agents/software-engineer.agent.md](.github/agents/software-engineer.agent.md)) : implémentation complète, compilable et testée.
+- **Code Reviewer** ([.github/agents/code-reviewer.agent.md](.github/agents/code-reviewer.agent.md)) : revue de code, bugs, sécurité, tests manquants. Ne corrige pas directement.
 
-The following items should be installed in your system:
+> [!IMPORTANT]
+> **Biais de confirmation** : un agent qui a produit du code aura tendance à valider sa propre production lors de la revue. Pour éviter ce biais, **ouvrir une nouvelle conversation** entre chaque agent.
 
-- Java 17 or newer (full JDK, not a JRE)
-- [Git command line tool](https://help.github.com/articles/set-up-git)
-- Your preferred IDE
-  - Eclipse with the m2e plugin. Note: when m2e is available, there is a m2 icon in `Help -> About` dialog. If m2e is
-  not there, follow the installation process [here](https://www.eclipse.org/m2e/)
-  - [Spring Tools Suite](https://spring.io/tools) (STS)
-  - [IntelliJ IDEA](https://www.jetbrains.com/idea/)
-  - [VS Code](https://code.visualstudio.com)
+#### 6.1 Agent Architect : Planifier la feature
 
-### Steps
+Dans un nouveau chat, sélectionner l'agent **Architect**, puis :
 
-1. On the command line run:
+```
+Tu es architecte sur ce projet.
+Décompose l'implémentation de la feature #file:calendrier-rdv.user-story.md en tâches atomiques et ordonnées.
+Pour chaque tâche, précise : la couche impactée, les fichiers à créer ou modifier, les risques identifiés.
+Termine par les critères d'acceptance techniques que le développeur devra valider.
+```
 
-    ```bash
-    git clone https://github.com/spring-projects/spring-petclinic.git
-    ```
+#### 6.2 Agent Software Engineer : Implémenter
 
-1. Inside Eclipse or STS:
+Dans une **nouvelle conversation**, sélectionner l'agent **Software Engineer**, puis :
 
-    Open the project via `File -> Import -> Maven -> Existing Maven project`, then select the root directory of the cloned repo.
+```
+Implémente la feature #file:calendrier-rdv.user-story.md dans ce projet Spring Boot MVC.
+Produis : le controller avec les routes GET et POST, la vue Thymeleaf, le validator si nécessaire, et au moins 2 tests unitaires.
+Respecte les patterns existants du projet documentés dans #file:back.instructions.md et #file:front.instructions.md.
+```
 
-    Then either build on the command line `./mvnw generate-resources` or use the Eclipse launcher (right-click on project and `Run As -> Maven install`) to generate the CSS. Run the application's main method by right-clicking on it and choosing `Run As -> Java Application`.
+#### 6.3 Agent Code Reviewer : Réviser
 
-1. Inside IntelliJ IDEA:
+Dans une **nouvelle conversation**, sélectionner l'agent **Code Reviewer**, puis soumettre le code produit :
 
-    In the main menu, choose `File -> Open` and select the Petclinic [pom.xml](pom.xml). Click on the `Open` button.
+```
+Révise le code qui vient d'être produit pour la feature calendrier-rdv.
+Liste par ordre de criticité : les incohérences avec les règles métier, les validations manquantes, les oublis de tests et les risques de sécurité (OWASP Top 10).
+Ne corrige pas : liste uniquement les observations.
+```
 
-    - CSS files are generated from the Maven build. You can build them on the command line `./mvnw generate-resources` or right-click on the `spring-petclinic` project then `Maven -> Generates sources and Update Folders`.
+### 7. Stratégie Zero / One / Few Shots : Extraction d'une Note d'Accueil
 
-    - A run configuration named `PetClinicApplication` should have been created for you if you're using a recent Ultimate version. Otherwise, run the application by right-clicking on the `PetClinicApplication` main class and choosing `Run 'PetClinicApplication'`.
+![Mode Ask](https://img.shields.io/badge/Mode-Ask-orange)
+![Prompt Engineering : Few-Shot](https://img.shields.io/badge/Prompt%20Engineering-Strat%C3%A9gie%20Few--Shot-informational)
 
-1. Navigate to the Petclinic
+**Mise en situation :** L'agent d'accueil de la clinique prend des notes au fil de l'eau pendant les appels téléphoniques. Pour lui faire gagner du temps, on souhaite à terme que ces notes soient automatiquement converties en JSON afin de pré-remplir le formulaire de création d'une `Visit`. Avant d'industrialiser quoi que ce soit dans le code, on cherche d'abord à valider par le prompt qu'un LLM peut produire un JSON exploitable et conforme aux conventions du domaine (`Owner`, `Pet`, `Visit`).
 
-    Visit [http://localhost:8080](http://localhost:8080) in your browser.
+Fournir des exemples dans un prompt ne sert pas qu'à fixer un format : c'est aussi le moyen le plus court de transmettre une **politique métier tacite** (cas particuliers, valeurs par défaut) que les instructions textuelles peinent à décrire. Plus les exemples couvrent d'edge-cases, plus le modèle généralise la bonne règle. Lancer successivement les trois prompts ci-dessous sur le même jeu de notes et comparer les sorties.
 
-## Looking for something in particular?
+**Zero Shot (aucun cadrage) :**
 
-|Spring Boot Configuration | Class or Java property files  |
-|--------------------------|---|
-|The Main Class | [PetClinicApplication](https://github.com/spring-projects/spring-petclinic/blob/main/src/main/java/org/springframework/samples/petclinic/PetClinicApplication.java) |
-|Properties Files | [application.properties](https://github.com/spring-projects/spring-petclinic/blob/main/src/main/resources) |
-|Caching | [CacheConfiguration](https://github.com/spring-projects/spring-petclinic/blob/main/src/main/java/org/springframework/samples/petclinic/system/CacheConfiguration.java) |
+```
+Convertis ces notes d'accueil en JSON pour créer une visite vétérinaire :
+1. "Mme Dupont rappelle pour Minou, vaccin demain 14h."
+2. "M. Martin amène Rex et Bella vendredi pour le contrôle annuel."
+3. "Un monsieur arrive avec un chat blessé, pas dans le système, à passer en urgence."
+```
 
-## Interesting Spring Petclinic branches and forks
+**One Shot (un exemple cadre le schéma) :**
 
-The Spring Petclinic "main" branch in the [spring-projects](https://github.com/spring-projects/spring-petclinic)
-GitHub org is the "canonical" implementation based on Spring Boot and Thymeleaf. There are
-[quite a few forks](https://spring-petclinic.github.io/docs/forks.html) in the GitHub org
-[spring-petclinic](https://github.com/spring-petclinic). If you are interested in using a different technology stack to implement the Pet Clinic, please join the community there.
+```
+Convertis ces notes d'accueil en JSON pour créer une visite vétérinaire, en suivant le format de l'exemple.
 
-## Interaction with other open-source projects
+Exemple :
+Note : "Mme Leroy appelle pour Caramel, détartrage lundi 10h."
+JSON : { "ownerLastName": "Leroy", "petName": "Caramel", "visitType": "DETARTRAGE", "scheduledAt": "2026-05-04T10:00", "notes": null }
 
-One of the best parts about working on the Spring Petclinic application is that we have the opportunity to work in direct contact with many Open Source projects. We found bugs/suggested improvements on various topics such as Spring, Spring Data, Bean Validation and even Eclipse! In many cases, they've been fixed/implemented in just a few days.
-Here is a list of them:
+Notes à convertir :
+1. "Mme Dupont rappelle pour Minou, vaccin demain 14h."
+2. "M. Martin amène Rex et Bella vendredi pour le contrôle annuel."
+3. "Un monsieur arrive avec un chat blessé, pas dans le système, à passer en urgence."
+```
 
-| Name | Issue |
-|------|-------|
-| Spring JDBC: simplify usage of NamedParameterJdbcTemplate | [SPR-10256](https://github.com/spring-projects/spring-framework/issues/14889) and [SPR-10257](https://github.com/spring-projects/spring-framework/issues/14890) |
-| Bean Validation / Hibernate Validator: simplify Maven dependencies and backward compatibility |[HV-790](https://hibernate.atlassian.net/browse/HV-790) and [HV-792](https://hibernate.atlassian.net/browse/HV-792) |
-| Spring Data: provide more flexibility when working with JPQL queries | [DATAJPA-292](https://github.com/spring-projects/spring-data-jpa/issues/704) |
+**Few Shots (trois exemples encodent la politique métier) :**
 
-## Contributing
+```
+Convertis ces notes d'accueil en JSON pour créer une visite vétérinaire, en suivant le format des exemples.
 
-The [issue tracker](https://github.com/spring-projects/spring-petclinic/issues) is the preferred channel for bug reports, feature requests and submitting pull requests.
+Exemple 1 (cas nominal) :
+Note : "Mme Leroy appelle pour Caramel, détartrage lundi 10h."
+JSON : { "ownerLastName": "Leroy", "pets": ["Caramel"], "visitType": "DETARTRAGE", "scheduledAt": "2026-05-04T10:00", "priority": "NORMAL", "needsOwnerLookup": false, "notes": null }
 
-For pull requests, editor preferences are available in the [editor config](.editorconfig) for easy use in common text editors. Read more and download plugins at <https://editorconfig.org>. All commits must include a __Signed-off-by__ trailer at the end of each commit message to indicate that the contributor agrees to the Developer Certificate of Origin.
-For additional details, please refer to the blog post [Hello DCO, Goodbye CLA: Simplifying Contributions to Spring](https://spring.io/blog/2025/01/06/hello-dco-goodbye-cla-simplifying-contributions-to-spring).
+Exemple 2 (heure absente, plusieurs animaux) :
+Note : "Famille Petit, Snoopy et Garfield, rappel vaccins jeudi."
+JSON : { "ownerLastName": "Petit", "pets": ["Snoopy", "Garfield"], "visitType": "VACCIN", "scheduledAt": "2026-05-07", "priority": "NORMAL", "needsOwnerLookup": false, "notes": null }
 
-## License
+Exemple 3 (propriétaire inconnu, urgence) :
+Note : "Quelqu'un débarque avec un chien qui boite, jamais vu, à caser tout de suite."
+JSON : { "ownerLastName": null, "pets": [null], "visitType": "URGENCE", "scheduledAt": "2026-04-30T09:00", "priority": "URGENT", "needsOwnerLookup": true, "notes": "chien qui boite, propriétaire à enregistrer" }
 
-The Spring PetClinic sample application is released under version 2.0 of the [Apache License](https://www.apache.org/licenses/LICENSE-2.0).
+Notes à convertir :
+1. "Mme Dupont rappelle pour Minou, vaccin demain 14h."
+2. "M. Martin amène Rex et Bella vendredi pour le contrôle annuel."
+3. "Un monsieur arrive avec un chat blessé, pas dans le système, à passer en urgence."
+```
+
+### 8. Générer des tests avec un Custom Skill
+
+![Mode Agent](https://img.shields.io/badge/Mode-Agent-blueviolet)
+![Skill : generate-tests](https://img.shields.io/badge/Skill-generate--tests-teal)
+
+Ce projet embarque un **Custom Skill** dédié à la génération de tests JUnit :
+[.github/skills/generate-tests/SKILL.md](.github/skills/generate-tests/SKILL.md)
+
+Un skill est un fichier de connaissances métier invoquable à la demande dans le chat Agent via `#generate-tests`. Contrairement aux instructions (injectées automatiquement), un skill n'est activé que quand on le cite explicitement.
+
+**Contexte :** l'étape 7 a produit un nouveau controller `POST /vets/new`. La classe `VetControllerTests` existante ne couvre que la liste et l'endpoint JSON. Les nouveaux cas d'usage ne sont pas testés.
+
+**Exercice :**
+
+Ouvrir un chat Agent, puis invoquer le skill en ciblant le controller modifié :
+
+```
+#generate-tests VetController
+```
+
+- Vérifier que les cas générés couvrent : formulaire valide (redirection 302), formulaire invalide (retour vue avec erreurs), champ `id` protégé par `@InitBinder`.
+- Comparer avec ce que l'auto-correction de l'étape 7 avait identifié comme tests manquants.
+- Lancer les tests avec `.\mvnw.cmd test -pl . -Dtest=VetControllerTests` pour valider.
+
+> [!TIP]
+> Le skill `#conventional-commit` fonctionne de la même façon : invoquer `#conventional-commit` dans un chat Agent pour générer un message de commit standardisé sur les changements en cours.
+
+### 9. Model Context Protocol (MCP)
+
+![MCP](https://img.shields.io/badge/Tool-MCP-gold)
+
+Le **Model Context Protocol (MCP)** est un protocole ouvert qui permet à Copilot d'invoquer des outils exposés par des serveurs externes.
+
+> [!IMPORTANT]
+> Ce projet embarque son propre serveur MCP qui expose les données PetClinic (propriétaires, animaux, vétérinaires) directement depuis l'application Spring Boot. Il faut donc **démarrer l'application**.
+
+L'utilisation de serveurs MCP se configure localement dans [.vscode/mcp.json](.vscode/mcp.json). Configurer l'IDE pour qu'il découvre l'existence du serveur MCP :
+
+```json
+{
+  "servers": {
+    "petclinic": {
+      "type": "sse",
+      "url": "http://localhost:8080/sse"
+    }
+  }
+}
+```
+
+Ouvrir la palette de commandes (`Ctrl+Shift+P`) → **MCP: List Servers** → sélectionner `petclinic` → **Start Server**. Vérifier que le statut passe à `Running`.
+
+Demander d'abord à Copilot de lister les fonctionnalités disponibles :
+
+```
+Quels outils me propose le serveur MCP petclinic ?
+```
+
+Puis utiliser un des outils listés, par exemple :
+
+```
+Combien y a-t-il de propriétaires dans la clinique ?
+```
